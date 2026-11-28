@@ -279,5 +279,10 @@ def api_translate():
 def too_big(_): return jsonify(error="Fichier trop lourd (10 Mo max)"), 413
 
 
+@app.route("/google3bf1601d43962b34.html")
+def google_verification():
+    return "google-site-verification: google3bf1601d43962b34.html"
+
+
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG") == "1", port=int(os.getenv("PORT", 5000)))
