@@ -1,0 +1,48 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">{% if gv %}<meta name="google-site-verification" content="{{ gv }}">{% endif %}<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRADUFACILE – Traduisez vos documents gratuitement</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<nav><div class="logo">TRADU<b>FACILE</b></div><div><a href="#avantages">Avantages</a><a href="#how">Comment ça marche</a></div></nav>
+<header class="hero"><h1>Traduisez vos documents gratuitement avec l’intelligence artificielle</h1>
+<p>Importez un PDF, un Word ou un TXT, choisissez la langue de destination et récupérez votre document traduit en quelques secondes.</p></header>
+<main class="card">
+<div class="drop" id="drop"><div style="font-size:34px">📄</div><b id="fname">Glissez votre document ici ou cliquez pour l’importer</b><br><small>PDF, DOCX, TXT — 10 Mo max</small>
+<input id="file" type="file" accept=".pdf,.docx,.txt" hidden></div>
+<div class="row"><label>Langue source<select id="src"><option value="auto">🔍 Détection automatique</option><option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="pt">Portugais</option><option value="zh">Chinois</option><option value="ar">Arabe</option><option value="it">Italien</option><option value="ru">Russe</option><option value="ja">Japonais</option><option value="ko">Coréen</option><option value="nl">Néerlandais</option><option value="tr">Turc</option><option value="hi">Hindi</option></select></label>
+<label>Langue de destination<select id="tgt"><option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="pt">Portugais</option><option value="zh">Chinois</option><option value="ar">Arabe</option><option value="it">Italien</option><option value="ru">Russe</option><option value="ja">Japonais</option><option value="ko">Coréen</option><option value="nl">Néerlandais</option><option value="tr">Turc</option><option value="hi">Hindi</option></select></label></div>
+<button class="btn" id="go">Traduire mon document</button><div class="bar" id="bar" hidden><i id="fill" style="width:0"></i></div>
+<div class="err" id="err"></div>
+<div class="res" id="res" hidden><b>✅ Traduction terminée</b> <small id="det"></small><textarea id="out" readonly></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1" id="dl">⬇️ Télécharger</button><button class="btn sec" id="cp">Copier le texte</button></div></div>
+<small style="display:block;margin-top:14px">🔒 Votre fichier est traité en mémoire, jamais stocké ni rendu public, et supprimé dès la fin de la traduction. Le texte est envoyé au service de traduction configuré.</small></main>
+<section id="avantages"><h2>Pourquoi TRADUFACILE ?</h2><div class="grid">
+<div class="box"><span>💸</span><h3>100 % gratuit</h3><p>Aucun abonnement, aucune option premium.</p></div>
+<div class="box"><span>🌍</span><h3>14 langues</h3><p>Détection automatique de la langue source.</p></div>
+<div class="box"><span>🧩</span><h3>Mise en page conservée</h3><p>Les fichiers DOCX gardent leur mise en forme.</p></div>
+<div class="box"><span>🔒</span><h3>Confidentiel</h3><p>Aucun stockage, aucun accès public.</p></div></div></section>
+<section id="how"><h2>Comment ça marche</h2><div class="grid">
+<div class="box"><span>1</span><h3>Importez</h3><p>Déposez votre PDF, DOCX ou TXT.</p></div>
+<div class="box"><span>2</span><h3>Choisissez</h3><p>Sélectionnez la langue de destination.</p></div>
+<div class="box"><span>3</span><h3>Téléchargez</h3><p>Récupérez ou copiez la traduction.</p></div></div></section>
+<footer>© TRADUFACILE — Traduction de documents gratuite</footer>
+<script>
+const $=id=>document.getElementById(id);let file=null,res=null;$("tgt").value="en";
+const pick=f=>{$("err").textContent="";if(!f)return;if(!/\.(pdf|docx|txt)$/i.test(f.name))return $("err").textContent="⚠️ Format non supporté : PDF, DOCX ou TXT.";
+if(f.size>10485760)return $("err").textContent="⚠️ Fichier trop lourd (10 Mo max).";file=f;$("fname").textContent=f.name};
+$("drop").onclick=()=>$("file").click();$("file").onchange=e=>pick(e.target.files[0]);
+$("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("on")};$("drop").ondragleave=()=>$("drop").classList.remove("on");
+$("drop").ondrop=e=>{e.preventDefault();$("drop").classList.remove("on");pick(e.dataTransfer.files[0])};
+$("go").onclick=async()=>{if(!file)return $("err").textContent="⚠️ Importez d’abord un document.";
+$("err").textContent="";$("res").hidden=true;$("bar").hidden=false;$("go").disabled=true;$("fill").style.width="0";
+try{const fd=new FormData();fd.append("file",file);fd.append("src",$("src").value);fd.append("tgt",$("tgt").value);fd.append("engine","auto");
+const r=await fetch("/api/translate",{method:"POST",body:fd});
+if(!r.ok){throw new Error((await r.json()).error||"Erreur")}
+const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
+for(const l of ls){if(!l)continue;const m=JSON.parse(l);if(m.error)throw new Error(m.error);
+if(m.p!=null){$("fill").style.width=m.p*100+"%";$("go").textContent="Traduction… "+Math.round(m.p*100)+"%"}
+if(m.done){res={...m.done,name:m.name};$("fill").style.width="100%";$("out").value=res.text;$("det").textContent="(langue détectée : "+res.detected+(res.engines&&res.engines.length?" · moteur : "+res.engines.join(", "):"")+")";$("dl").textContent="⬇️ Télécharger (."+res.ext+")";$("res").hidden=false}}}
+}catch(e){$("err").textContent="⚠️ "+e.message}
+$("go").disabled=false;$("go").textContent="Traduire mon document"};
+$("dl").onclick=()=>{const b=Uint8Array.from(atob(res.data),c=>c.charCodeAt(0));const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([b],{type:res.mime}));a.download=res.name+"_"+$("tgt").value+"."+res.ext;a.click()};
+$("cp").onclick=async()=>{await navigator.clipboard.writeText(res.text);$("cp").textContent="Copié ✓";setTimeout(()=>$("cp").textContent="Copier le texte",1500)};
+</script></body></html>
