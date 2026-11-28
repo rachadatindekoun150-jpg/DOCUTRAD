@@ -284,5 +284,16 @@ def google_verification():
     return "google-site-verification: google3bf1601d43962b34.html"
 
 
+@app.route("/sitemap.xml")
+def sitemap():
+    xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://docutrad.onrender.com/</loc></url></urlset>'
+    return Response(xml, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots():
+    return Response("User-agent: *\nAllow: /\nSitemap: https://docutrad.onrender.com/sitemap.xml\n", mimetype="text/plain")
+
+
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG") == "1", port=int(os.getenv("PORT", 5000)))
