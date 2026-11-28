@@ -24,6 +24,10 @@ LT_KEY = os.getenv("LIBRETRANSLATE_KEY", "")
 DEEPL_KEY = os.getenv("DEEPL_API_KEY", "")
 GOOGLE_KEY = os.getenv("GOOGLE_API_KEY", "")
 MM_MAIL = os.getenv("MYMEMORY_EMAIL", "")
+# Validation Google Search Console : coller ici la balise <meta ...> complète (ou seulement sa valeur)
+_gv = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
+_m = re.search(r'content\s*=\s*["\']([^"\']+)["\']', _gv)
+GOOGLE_VERIF = _m.group(1) if _m else _gv
 ORDER = [n.strip() for n in os.getenv("ENGINES_ORDER", "libretranslate,deepl,google,mymemory").split(",") if n.strip()]
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 hits = defaultdict(list)
@@ -237,7 +241,7 @@ def process(data, name, src, tgt, pref):
 # Routes
 # ----------------------------------------------------------------------------
 @app.route("/")
-def index(): return render_template("index.html")
+def index(): return render_template("index.html", gv=GOOGLE_VERIF)
 
 
 @app.get("/api/engines")
